@@ -1,6 +1,9 @@
 import type { AuthUser, UserProfile } from '../types';
 import { getJSON, setJSON, STORAGE_KEYS } from './storage';
 import { supabase } from './supabase';
+import * as FileSystem from 'expo-file-system/legacy';
+import * as ImageManipulator from 'expo-image-manipulator';
+import { decode } from 'base64-arraybuffer';
 
 export type ProfilePatch = Pick<UserProfile, 'fullName' | 'studentId' | 'program' | 'yearLevel' | 'bio' | 'avatarUrl'>;
 
@@ -126,32 +129,52 @@ async uploadAvatar(user: AuthUser, localUri: string): Promise<string> {
   if (!supabase) return localUri;
 
   try {
-    const response = await fetch(localUri);
-    const blob = await response.blob();
+    // Convert selected photo to JPEG
+    const manipulated = await ImageManipulator.manipulateAsync(
+      localUri,
+      [],
+      {
+        compress: 0.8,
+        format: ImageManipulator.SaveFormat.JPEG,
+      }
+    );
 
-    if (!blob.size) {
-      throw new Error('Selected photo is empty.');
+    // Read image as Base64
+    const base64 = await FileSystem.readAsStringAsync(
+      manipulated.uri,
+      {
+        encoding: FileSystem.EncodingType.Base64,
+      }
+    );
+
+    // Convert Base64 to binary ArrayBuffer
+    const arrayBuffer = decode(base64);
+
+    if (arrayBuffer.byteLength === 0) {
+      throw new Error('Image file is empty.');
     }
 
     const path = `${user.id}/avatar-${Date.now()}.jpg`;
 
+    // Upload to Supabase Storage
     const { error } = await supabase.storage
       .from('avatars')
-      .upload(path, blob, {
+      .upload(path, arrayBuffer, {
         contentType: 'image/jpeg',
         upsert: true,
       });
 
-    if (error) {
-      throw new Error(error.message);
-    }
+    if (error) throw error;
 
     const { data } = supabase.storage
       .from('avatars')
       .getPublicUrl(path);
 
     return data.publicUrl;
+
   } catch (error) {
+    console.error('Avatar upload error:', error);
+
     throw new Error(
       `Photo upload failed: ${
         error instanceof Error ? error.message : 'Unknown error'
