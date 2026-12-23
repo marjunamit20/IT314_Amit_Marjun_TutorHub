@@ -469,7 +469,14 @@ create policy "Users can update own bookings"
   with check ((select auth.uid()) = user_id);
 
 -- No delete policy for bookings: cancel by updating status instead.
+-- Users can delete only their own bookings.
+drop policy if exists "Users can delete own bookings" on public.bookings;
 
+create policy "Users can delete own bookings"
+  on public.bookings
+  for delete
+  to authenticated
+  using ((select auth.uid()) = user_id);
 -- -----------------------------------------------------------------------------
 -- 8. STORAGE (profile photos)
 -- Public bucket "avatars". Users can write only inside a folder named with
