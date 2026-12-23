@@ -1,0 +1,64 @@
+{
+  "expo": {
+    "name": "TutorHub",
+    "slug": "tutorhub",
+    "scheme": "tutorhub",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.tutorhub.app",
+      "infoPlist": {
+        "NSCameraUsageDescription": "TutorHub uses the camera so you can take a profile photo.",
+        "NSPhotoLibraryUsageDescription": "TutorHub uses your photo library so you can choose a profile photo.",
+        "NSLocationWhenInUseUsageDescription": "TutorHub uses your location to check in when you are within 200 meters of a tutoring room."
+      }
+    },
+    "android": {
+      "package": "com.tutorhub.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#1D3F72",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION",
+        "CAMERA",
+        "POST_NOTIFICATIONS"
+      ],
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 220,
+          "resizeMode": "contain",
+          "backgroundColor": "#1D3F72"
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow TutorHub to access your photos so you can choose a profile picture.",
+          "cameraPermission": "Allow TutorHub to use your camera so you can take a profile picture."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Allow TutorHub to use your location to check in at your tutoring room."
+        }
+      ],
+      "expo-font"
+    ]
+  }
+}
