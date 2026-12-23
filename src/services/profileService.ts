@@ -121,23 +121,42 @@ export const profileService = {
    * public "avatars" storage bucket under the user's own folder.
    * In local mode the local file URI is returned as-is.
    */
-  async uploadAvatar(user: AuthUser, localUri: string): Promise<string> {
-    if (!supabase) return localUri;
+   
+async uploadAvatar(user: AuthUser, localUri: string): Promise<string> {
+  if (!supabase) return localUri;
 
-    const formData = new FormData();
-    formData.append('file', {
-      uri: localUri,
-      name: `avatar-${Date.now()}.jpg`,
-      type: 'image/jpeg',
-    } as unknown as Blob);
+  try {
+    const response = await fetch(localUri);
+    const blob = await response.blob();
+
+    if (!blob.size) {
+      throw new Error('Selected photo is empty.');
+    }
 
     const path = `${user.id}/avatar-${Date.now()}.jpg`;
-    const { error } = await supabase.storage.from('avatars').upload(path, formData, {
-      contentType: 'image/jpeg',
-      upsert: true,
-    });
-    if (error) throw new Error(`Photo upload failed: ${error.message}`);
-    const { data } = supabase.storage.from('avatars').getPublicUrl(path);
+
+    const { error } = await supabase.storage
+      .from('avatars')
+      .upload(path, blob, {
+        contentType: 'image/jpeg',
+        upsert: true,
+      });
+
+    if (error) {
+      throw new Error(error.message);
+    }
+
+    const { data } = supabase.storage
+      .from('avatars')
+      .getPublicUrl(path);
+
     return data.publicUrl;
-  },
+  } catch (error) {
+    throw new Error(
+      `Photo upload failed: ${
+        error instanceof Error ? error.message : 'Unknown error'
+      }`
+    );
+  }
+},
 };
